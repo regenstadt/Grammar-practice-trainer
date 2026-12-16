@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр по орфографии для подготовки к ОГЭ</title>
+<style>
+:root{
+  --bg:#f3f5fa; --card:#ffffff; --text:#1c2331; --muted:#586177; --line:#d6dbe8;
+  --accent:#2d5bd1; --accent-d:#2147a8; --accent-soft:#e8eefc;
+  --ok:#17733a; --ok-bg:#e5f5ea; --ok-line:#8fd0a5;
+  --bad:#b3261e; --bad-bg:#fdeceb; --bad-line:#eaa5a0;
+  --hint-bg:#fff5d6; --hint-line:#e3bd52;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151c; --card:#1b2030; --text:#e8ebf3; --muted:#a2abc0; --line:#323a52;
+    --accent:#7ea2ff; --accent-d:#a6c0ff; --accent-soft:#232c48;
+    --ok:#6fd392; --ok-bg:#16301f; --ok-line:#2f6b45;
+    --bad:#ff8f87; --bad-bg:#3a1d1b; --bad-line:#7a3a36;
+    --hint-bg:#3a3014; --hint-line:#8a7125;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.55rem;margin:8px 0 4px;line-height:1.25}
+h2{font-size:1.25rem;margin:0 0 10px;line-height:1.3}
+.sub{margin:0 0 18px;color:var(--muted);font-size:.95rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;
+  box-shadow:0 1px 3px rgba(20,30,60,.06)}
+.panel ul{margin:8px 0 16px;padding-left:22px}
+.panel li{margin:4px 0}
+.note{color:var(--muted);font-size:.88rem;margin:14px 0 0}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--text);
+  padding:10px 18px;border-radius:12px;cursor:pointer;min-height:46px}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--accent-d);border-color:var(--accent-d);color:#fff}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.topline{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.95rem;margin-bottom:8px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:20px}
+#bar-fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.instr{margin:0 0 8px;color:var(--muted)}
+.word{font-size:2rem;font-weight:700;line-height:1.35;margin:0 0 20px;word-break:break-word}
+.gap{display:inline-block;min-width:1.2em;height:1em;border-bottom:4px solid var(--accent);margin:0 3px;vertical-align:-.1em}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.opt{font:inherit;font-size:1.25rem;font-weight:600;padding:14px 12px;border-radius:12px;border:2px solid var(--line);
+  background:var(--card);color:var(--text);cursor:pointer;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);opacity:1}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);opacity:1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.hint{background:var(--hint-bg);border:1px solid var(--hint-line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.feedback{border-radius:12px;padding:14px 16px;margin:12px 0;border:1px solid}
+.feedback.good{background:var(--ok-bg);border-color:var(--ok-line)}
+.feedback.bad{background:var(--bad-bg);border-color:var(--bad-line)}
+.feedback p{margin:6px 0 0}
+.feedback .verdict{font-size:1.1rem}
+.feedback.good .verdict{color:var(--ok)}
+.feedback.bad .verdict{color:var(--bad)}
+.feedback .topic{color:var(--muted);font-size:.9rem}
+.score{text-align:center}
+.pct{font-size:3.6rem;font-weight:800;line-height:1.1;color:var(--accent)}
+.score .lead{font-size:1.1rem;margin:4px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0 18px;text-align:left}
+.stat{background:var(--accent-soft);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:1.2rem}
+.stat span{color:var(--muted);font-size:.88rem}
+.topic-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin:10px 0;font-size:.95rem}
+.topic-row .mini{grid-column:1 / -1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.topic-row .mini i{display:block;height:100%;background:var(--accent)}
+.topic-row .mini i.low{background:var(--bad)}
+.rule{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:var(--card)}
+.rule.weak{border-color:var(--bad-line)}
+.rule-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.rule-title{font-weight:700;margin:0}
+.rule-meta{color:var(--muted);font-size:.9rem;margin:2px 0 0}
+.rule.weak .rule-meta{color:var(--bad)}
+.missed{margin:8px 0 0;padding-left:20px;font-size:.92rem;color:var(--muted)}
+.rule-body{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:.98rem}
+.rule-body p{margin:6px 0}
+.rule-body ul{margin:6px 0;padding-left:22px}
+.rule-body li{margin:5px 0}
+.good-text{color:var(--ok);font-weight:600}
+@media (max-width:480px){
+  body{font-size:17px}
+  .word{font-size:1.65rem}
+  .pct{font-size:3rem}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Орфография: тренажёр для подготовки к ОГЭ</h1>
+    <p class="sub">40 карточек · случайный порядок · подсказки · итоги в процентах · правила для повторения</p>
+  </header>
+
+  <section id="screen-start" class="panel">
+    <h2>Как проходит тренировка</h2>
+    <ul>
+      <li>Вам показывают слово или предложение с пропуском. Выберите верный вариант.</li>
+      <li>Если сомневаетесь, нажмите «Подсказка»: она напомнит, как рассуждать, но не назовёт ответ.</li>
+      <li>После каждого ответа появляется разбор: верное написание и правило.</li>
+      <li>В конце вы увидите процент верных ответов, результаты по темам и правила, которые стоит повторить.</li>
+    </ul>
+    <button id="btn-start" class="btn primary" type="button">Начать тест</button>
+    <p class="note">Карточки составлены по темам, которые встречаются в заданиях типа 6 «Орфографический анализ» открытого банка ФИПИ. Подсказки не учитываются как ошибка, но отдельно показаны в итогах.</p>
+  </section>
+
+  <section id="screen-quiz" class="panel" hidden>
+    <div class="topline"><span id="progress-text"></span><span id="score-text"></span></div>
+    <div class="bar" aria-hidden="true"><div id="bar-fill"></div></div>
+    <p id="q-instruction" class="instr"></p>
+    <p id="q-text" class="word"></p>
+    <div id="options" class="options"></div>
+    <div class="actions"><button id="btn-hint" class="btn" type="button">Подсказка</button></div>
+    <div id="hint-box" class="hint" hidden></div>
+    <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+    <div class="actions"><button id="btn-next" class="btn primary" type="button" hidden>Дальше</button></div>
+  </section>
+
+  <section id="screen-result" hidden>
+    <div class="panel score">
+      <h2>Результат</h2>
+      <div class="pct" id="res-pct"></div>
+      <p class="lead" id="res-lead"></p>
+      <div class="stats" id="res-stats"></div>
+      <button class="btn primary restart" type="button">Пройти тест заново</button>
+    </div>
+
+    <div class="panel">
+      <h2>Результаты по темам</h2>
+      <div id="res-topics"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Правила, которые нужно повторить</h2>
+      <p class="note" style="margin-top:0" id="weak-note"></p>
+      <div id="weak-rules"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Остальные правила</h2>
+      <p class="note" style="margin-top:0">В этих темах ошибок не было. Правила можно перечитать для закрепления.</p>
+      <div id="other-rules"></div>
+    </div>
+
+    <div class="panel score">
+      <button class="btn primary restart" type="button">Пройти тест заново</button>
+    </div>
+  </section>
+
+  <noscript><div class="panel">Для работы тренажёра нужно включить JavaScript в браузере.</div></noscript>
+</main>
+
+<script>
+"use strict";
+
+/* ====================== ПРАВИЛА ====================== */
+const RULE_ORDER = ["r1","r2","r3","r4","r5","r6","r7","r8","r9","r10","r11","r12","r13","r14","r15"];
+
+const RULES = {
+  r1: {
+    title: "Безударные гласные в корне, проверяемые ударением",
+    html: "<p>Чтобы проверить безударную гласную в корне, нужно изменить слово или подобрать <b>однокоренное</b> так, чтобы сомнительная гласная оказалась <b>под ударением</b>.</p>" +
+      "<ul><li>весна — вёсны (Е);</li><li>домовой — дом (О);</li><li>лесной — лес (Е).</li></ul>" +
+      "<p>Гласные в словарных словах (корова, собака, пейзаж) не проверяются — их нужно запомнить.</p>"
+  },
+  r2: {
+    title: "Чередующиеся гласные в корне",
+    html: "<p>В некоторых корнях гласная меняется, а выбор буквы зависит от условий:</p><ul>" +
+      "<li><b>-раст-/-ращ-/-рос-</b>: А перед СТ и Щ, О перед С — растение, выращенный, вырос. <i>Исключения:</i> росток, ростовщик, Ростов, Ростислав, отрасль.</li>" +
+      "<li><b>-скак-/-скоч-</b>: А перед К, О перед Ч — скакать, выскочить. <i>Исключения:</i> скачок, скачу.</li>" +
+      "<li><b>-блест-/-блист-</b>: Е, если после корня нет суффикса -А-; И, если он есть — блестеть, блистать.</li>" +
+      "<li><b>-мер-/-мир-, -тер-/-тир-, -бер-/-бир-</b> и т. п.: И, если дальше стоит суффикс -А-; Е, если его нет — замереть — замирать, стереть — стирать.</li>" +
+      "<li><b>-лаг-/-лож-</b>: А перед Г, О перед Ж — предлагать, предложить.</li>" +
+      "<li><b>-кас-/-кос-</b>: А, если есть суффикс -А-; О, если его нет — касаться, коснуться.</li></ul>"
+  },
+  r3: {
+    title: "Приставки на З/С",
+    html: "<p>В приставках <b>без-, воз-, из-, раз-, роз-, низ-, через-, чрез-</b> на конце пишется:</p><ul>" +
+      "<li><b>З</b> — перед гласной и звонкой согласной (б, в, г, д, ж, з, л, м, н, р): бездушный, разбить, изучить;</li>" +
+      "<li><b>С</b> — перед глухой согласной (к, п, с, т, ф, х, ц, ч, ш, щ): раскинуть, испортить, бесполезный.</li></ul>" +
+      "<p>Приставка <b>С-</b> всегда пишется с буквой С: сделать, сбежать, спеть.</p>"
+  },
+  r4: {
+    title: "Приставки ПРЕ- и ПРИ-",
+    html: "<p><b>ПРИ-</b> пишется, если приставка означает:</p><ul>" +
+      "<li>приближение, прибавление: приехать, прилететь, пристроить;</li>" +
+      "<li>присоединение: приклеить, пришить;</li>" +
+      "<li>неполноту действия: приоткрыть, приподнять;</li>" +
+      "<li>близость к чему-либо: пришкольный, приморский.</li></ul>" +
+      "<p><b>ПРЕ-</b> пишется, если приставка означает:</p><ul>" +
+      "<li>«очень», высшую степень признака: прекрасный (очень красивый), преувеличить;</li>" +
+      "<li>«пере-»: преодолеть, преобразить (переделать).</li></ul>" +
+      "<p>В ряде слов значение приставки нужно запомнить: <b>привилегия, приключение, президент, пренебречь</b>.</p>"
+  },
+  r5: {
+    title: "Буквы Ы и И после приставок",
+    html: "<p>После <b>русских приставок на согласный</b> буква И корня переходит в <b>Ы</b>: безымянный, подытожить, разыграть.</p>" +
+      "<p><i>Исключения:</i></p><ul>" +
+      "<li>после приставок <b>меж-</b> и <b>сверх-</b> пишется И: межинститутский, сверхинтересный;</li>" +
+      "<li>после иноязычных приставок (контр-, пан-, пост-, суб-, транс-) пишется И: контригра, постиндустриальный;</li>" +
+      "<li>в словах <b>предыстория, предыдущий</b> пишется И.</li></ul>"
+  },
+  r6: {
+    title: "Разделительные Ъ и Ь",
+    html: "<ul>" +
+      "<li><b>Ъ</b> пишется после приставки на согласный перед Е, Ё, Ю, Я: подъехать, объём, съёмка, предъявить. Также — после числительных-приставок и иноязычных приставок: двухъярусный, субъект, адъютант.</li>" +
+      "<li><b>Ь</b> пишется внутри слова после согласного перед Е, Ё, Ю, Я, И, когда приставки нет: семья, вьюга, ручьи, соловьи.</li></ul>" +
+      "<p>Не путайте: Ъ стоит только на стыке приставки и корня.</p>"
+  },
+  r7: {
+    title: "Непроизносимые согласные в корне",
+    html: "<p>Непроизносимый согласный в корне проверяют словом (или формой), в котором он <b>слышится отчётливо</b>:</p><ul>" +
+      "<li>звёздный — звёзды (Д);</li><li>ненастный — ненастье (Т);</li><li>честный — честь (Т);</li><li>местный — место (Т).</li></ul>" +
+      "<p>Типичные сочетания: -здн-, -стн-, -стл-.</p>"
+  },
+  r8: {
+    title: "Н и НН в прилагательных и причастиях",
+    html: "<p><b>Прилагательные</b></p><ul>" +
+      "<li><b>НН</b> пишется в суффиксах -ЕНН-, -ОНН-: каменный, соломенный, революционный; а также когда основа оканчивается на Н и прибавляется суффикс -Н-: туманный.</li>" +
+      "<li><b>Н</b> пишется в суффиксах -АН-, -ЯН-, -ИН-: кожаный, серебряный, голубиный. <i>Исключения:</i> стеклянный, оловянный, деревянный — НН.</li></ul>" +
+      "<p><b>Причастия и отглагольные прилагательные</b></p><ul>" +
+      "<li><b>НН</b> — в полных причастиях: вспаханное поле, скошенный луг (от глаголов совершенного вида, а также при наличии приставки, зависимых слов или суффиксов -ОВА-, -ЕВА-).</li>" +
+      "<li><b>Н</b> — в кратких причастиях: поле вспахано, луг скошен; а также в отглагольных прилагательных от глаголов несовершенного вида без приставки и зависимых слов: жареный картофель.</li></ul>"
+  },
+  r9: {
+    title: "Правописание НЕ",
+    html: "<ul>" +
+      "<li><b>Раздельно</b> с глаголами, деепричастиями и краткими причастиями: не понимал, не читая, поле не вспахано. <b>Слитно</b>, если без НЕ слово не употребляется: ненавидеть, негодовать, недоумевать, нездоровиться.</li>" +
+      "<li>С прилагательными, существительными и наречиями на -О/-Е: <b>слитно</b>, если слово не употребляется без НЕ (невзрачный, ненастье) или заменяется синонимом (неудачный — плохой). <b>Раздельно</b>, если есть противопоставление с союзом А (не длинная, а короткая) или слова вовсе не, далеко не, отнюдь не.</li>" +
+      "<li>С полными причастиями: <b>слитно</b>, если нет зависимых слов и противопоставления (непрочитанная книга); <b>раздельно</b>, если есть зависимые слова (не прочитанная мной книга) или противопоставление.</li></ul>"
+  },
+  r10: {
+    title: "Спряжение глаголов и суффиксы причастий",
+    html: "<p>Спряжение определяют по неопределённой форме:</p><ul>" +
+      "<li><b>II спряжение</b> — глаголы на -ИТЬ (кроме брить, стелить) и 11 исключений: гнать, держать, дышать, слышать, смотреть, видеть, ненавидеть, обидеть, терпеть, вертеть, зависеть. Окончания: -ишь, -ит, -им, -ите, <b>-ат/-ят</b>.</li>" +
+      "<li><b>I спряжение</b> — все остальные глаголы. Окончания: -ешь, -ет, -ем, -ете, <b>-ут/-ют</b>.</li></ul>" +
+      "<p>Суффикс причастий настоящего времени выбирают так же: I спряжение — <b>-УЩ-/-ЮЩ-</b> (читающий, пишущий); II спряжение — <b>-АЩ-/-ЯЩ-</b> (слышащий, строящий).</p>"
+  },
+  r11: {
+    title: "-ТСЯ и -ТЬСЯ в глаголах",
+    html: "<ul>" +
+      "<li><b>-ТСЯ</b> — глагол отвечает на вопрос «что делает? что сделает?»: Мальчик хорошо учится.</li>" +
+      "<li><b>-ТЬСЯ</b> — глагол отвечает на вопрос «что делать? что сделать?» (неопределённая форма): Мальчик любит учиться.</li></ul>" +
+      "<p>Проверка: подставьте вместо глагола «делает» или «делать» — какое слово подходит по смыслу.</p>"
+  },
+  r12: {
+    title: "Ь после шипящих",
+    html: "<p><b>Ь пишется</b> после Ж, Ч, Ш, Щ:</p><ul>" +
+      "<li>в существительных женского рода: рожь, ночь, мышь, вещь;</li>" +
+      "<li>в глаголах: в неопределённой форме (беречь, стричь), во 2-м лице (пишешь, читаешь), в повелительном наклонении (режь, спрячь);</li>" +
+      "<li>в наречиях: вскачь, навзничь.</li></ul>" +
+      "<p><b>Ь не пишется:</b></p><ul>" +
+      "<li>в существительных мужского рода: мяч, ключ, нож, этаж;</li>" +
+      "<li>в кратких прилагательных мужского рода: свеж, могуч;</li>" +
+      "<li>в наречиях уж, замуж, невтерпёж;</li>" +
+      "<li>в существительных 1-го склонения в родительном падеже множественного числа: туч, рощ.</li></ul>"
+  },
+  r13: {
+    title: "Буквы О, Ё, Е после шипящих",
+    html: "<ul>" +
+      "<li>В <b>корне</b> под ударением пишется <b>Ё</b>, если при изменении слова ударение уходит и появляется Е: чёрный — чернеть, жёлтый — желтеть. Если такой проверки нет, пишется <b>О</b>: шорох, шов, чопорный.</li>" +
+      "<li>В <b>суффиксах и окончаниях</b> под ударением пишется <b>О</b> (ножом, свечой, большой), без ударения — <b>Е</b> (сторожем, душем).</li></ul>"
+  },
+  r14: {
+    title: "Производные предлоги и союзы",
+    html: "<p>Производные предлоги и союзы пишутся слитно или раздельно по словарю. Их нужно отличать от сочетаний «существительное + предлог».</p><ul>" +
+      "<li><b>Слитно:</b> вследствие, ввиду, навстречу, наподобие, несмотря на; союзы чтобы, также, тоже, зато.</li>" +
+      "<li><b>Раздельно:</b> в течение, в продолжение, в связи с, по мере; союзы потому что, оттого что, для того чтобы, так что.</li></ul>" +
+      "<p>На конце предлогов <b>в течение, в продолжение, в заключение</b> пишется <b>Е</b>. Сравните: в течение суток (предлог) и в течении реки (существительное). Вследствие дождя (= из-за дождя) и в следствие по делу (существительное). Несмотря на дождь (= вопреки) и не смотря на дождь, а слушая музыку (деепричастие).</p>"
+  },
+  r15: {
+    title: "Сложные слова: соединительные гласные и ПОЛ-",
+    html: "<ul>" +
+      "<li><b>Соединительные О и Е:</b> О — после твёрдого согласного (пароход, лесоруб), Е — после мягкого согласного, шипящих и Ц (землемер, мореходный, пешеход, птицелов).</li>" +
+      "<li><b>ПОЛ-</b> (половина) с существительным в родительном падеже: слитно, если слово начинается с согласной, кроме Л (полкилометра, полчаса); через дефис — перед Л, перед гласной и перед именем собственным (пол-лимона, пол-яблока, пол-Москвы).</li></ul>"
+  }
+};
+
+/* ====================== БАНК КАРТОЧЕК (40) ====================== */
+const Q_LETTER = "Какую букву нужно вставить?";
+const Q_CHOICE = "Выберите верное написание.";
+
+const BANK = [
+  /* r1 */
+  { rule:"r1", q:Q_LETTER, text:"в_сна", options:["е","и"], a:"е", full:"весна",
+    hint:"Измените слово так, чтобы сомнительная гласная оказалась под ударением (например, поставьте его во множественное число).",
+    why:"Проверочное слово — вёсны: гласная стоит под ударением. Пишется Е." },
+  { rule:"r1", q:Q_LETTER, text:"д_мовой", options:["о","а"], a:"о", full:"домовой",
+    hint:"Подберите короткое однокоренное слово, в котором этот звук ударный.",
+    why:"Проверочное слово — дом: гласная стоит под ударением. Пишется О." },
+
+  /* r2 */
+  { rule:"r2", q:Q_LETTER, text:"выск_чить", options:["о","а"], a:"о", full:"выскочить",
+    hint:"Корень с чередованием -скак-/-скоч-. Посмотрите, какая согласная стоит после пропуска: К или Ч?",
+    why:"Корень -скак-/-скоч-: перед Ч пишется О (перед К — А: скакать). Исключения: скачок, скачу." },
+  { rule:"r2", q:Q_LETTER, text:"бл_стать", options:["и","е"], a:"и", full:"блистать",
+    hint:"Корень -блест-/-блист-. Есть ли после корня суффикс -А-?",
+    why:"Корень -блест-/-блист-: после корня есть суффикс -А-, поэтому пишется И. Без суффикса -А- пишется Е: блестеть." },
+  { rule:"r2", q:Q_LETTER, text:"зам_реть", options:["е","и"], a:"е", full:"замереть",
+    hint:"Корень -мер-/-мир-. Есть ли после корня суффикс -А-?",
+    why:"Корень -мер-/-мир-: суффикса -А- после корня нет, поэтому пишется Е. С суффиксом -А- пишется И: замирать." },
+  { rule:"r2", q:Q_LETTER, text:"р_стение", options:["а","о"], a:"а", full:"растение",
+    hint:"Корень -раст-/-ращ-/-рос-. Посмотрите, какое сочетание согласных стоит после пропуска.",
+    why:"Корень -раст-/-ращ-/-рос-: перед СТ пишется А." },
+
+  /* r3 */
+  { rule:"r3", q:Q_LETTER, text:"бе_душный", options:["з","с"], a:"з", full:"бездушный",
+    hint:"Определите, звонкий или глухой согласный стоит сразу после приставки.",
+    why:"Приставка без-/бес-: перед звонким Д пишется З." },
+  { rule:"r3", q:Q_LETTER, text:"ра_кинуть", options:["с","з"], a:"с", full:"раскинуть",
+    hint:"Определите, звонкий или глухой согласный стоит сразу после приставки.",
+    why:"Приставка раз-/рас-: перед глухим К пишется С." },
+
+  /* r4 */
+  { rule:"r4", q:Q_LETTER, text:"пр_ехать", options:["и","е"], a:"и", full:"приехать",
+    hint:"Подумайте о значении приставки: приближение? присоединение? Или «очень»?",
+    why:"Приставка ПРИ- здесь означает приближение: приехать — приблизиться, прибыть." },
+  { rule:"r4", q:Q_LETTER, text:"пр_красный", options:["е","и"], a:"е", full:"прекрасный",
+    hint:"Попробуйте заменить приставку словом «очень». Получается ли смысл?",
+    why:"Приставка ПРЕ- означает «очень»: прекрасный — очень красивый." },
+  { rule:"r4", q:Q_LETTER, text:"пр_школьный", options:["и","е"], a:"и", full:"пришкольный",
+    hint:"Подумайте, где находится предмет по отношению к школе: рядом или внутри?",
+    why:"Приставка ПРИ- означает близость, расположение рядом: пришкольный участок — участок около школы." },
+
+  /* r5 */
+  { rule:"r5", q:Q_LETTER, text:"без_мянный", options:["ы","и"], a:"ы", full:"безымянный",
+    hint:"Приставка русская и оканчивается на согласный. Что происходит с буквой И корня после такой приставки?",
+    why:"После русской приставки на согласный И корня переходит в Ы: безымянный." },
+  { rule:"r5", q:Q_LETTER, text:"сверх_нтересный", options:["и","ы"], a:"и", full:"сверхинтересный",
+    hint:"Присмотритесь к приставке: для неё есть особое правило.",
+    why:"Исключение: после приставок меж- и сверх- буква И не меняется на Ы." },
+
+  /* r6 */
+  { rule:"r6", q:Q_LETTER, text:"под_ехать", options:["ъ","ь"], a:"ъ", full:"подъехать",
+    hint:"Что стоит перед пропуском — приставка на согласный? Какая буква идёт после пропуска?",
+    why:"Приставка оканчивается на согласный, дальше стоит Е: пишется разделительный Ъ." },
+  { rule:"r6", q:Q_LETTER, text:"сем_я", options:["ь","ъ"], a:"ь", full:"семья",
+    hint:"Есть ли в слове приставка? Какая буква стоит после пропуска?",
+    why:"Приставки нет: внутри слова после согласного перед Я пишется разделительный Ь." },
+
+  /* r7 */
+  { rule:"r7", q:Q_CHOICE, text:"звёздный или звёзный?", options:["звёздный","звёзный"], a:"звёздный", full:"звёздный",
+    hint:"Подберите однокоренное слово, в котором пропущенный согласный слышится отчётливо.",
+    why:"Проверочное слово — звёзды: согласный Д слышится ясно." },
+  { rule:"r7", q:Q_CHOICE, text:"ненастный или ненасный?", options:["ненастный","ненасный"], a:"ненастный", full:"ненастный",
+    hint:"Подберите однокоренное слово, в котором спорный согласный слышится отчётливо.",
+    why:"Проверочное слово — ненастье: согласный Т слышится ясно." },
+
+  /* r8 */
+  { rule:"r8", q:"Сколько букв Н нужно в пропуске?", text:"кожа_ый портфель", options:["н","нн"], a:"н", full:"кожаный портфель",
+    hint:"Выделите суффикс прилагательного и вспомните, в каких суффиксах пишется одна Н, а в каких две.",
+    why:"Суффикс -АН-: в прилагательных с суффиксами -АН-, -ЯН-, -ИН- пишется одна Н." },
+  { rule:"r8", q:"Сколько букв Н нужно в пропуске?", text:"стекля_ый стакан", options:["нн","н"], a:"нн", full:"стеклянный стакан",
+    hint:"Суффикс -ЯН-, но у этого правила есть три слова-исключения. Вспомните их.",
+    why:"Исключение: в словах стеклянный, оловянный, деревянный пишется НН." },
+  { rule:"r8", q:"Сколько букв Н нужно в пропуске?", text:"каме_ый дом", options:["нн","н"], a:"нн", full:"каменный дом",
+    hint:"Определите суффикс: -АН-, -ЯН- или -ЕНН-?",
+    why:"Суффикс -ЕНН-: в нём пишется НН." },
+  { rule:"r8", q:"Сколько букв Н нужно в пропуске?", text:"вспаха_ое поле", options:["нн","н"], a:"нн", full:"вспаханное поле",
+    hint:"Определите часть речи и вид глагола, от которого образовано слово: вспахать — что сделать?",
+    why:"Полное страдательное причастие от глагола совершенного вида (вспахать — что сделать?): пишется НН." },
+  { rule:"r8", q:"Сколько букв Н нужно в пропуске?", text:"Поле вспаха_о.", options:["н","нн"], a:"н", full:"Поле вспахано.",
+    hint:"Определите форму причастия: полная или краткая?",
+    why:"В кратком страдательном причастии пишется одна Н." },
+
+  /* r9 */
+  { rule:"r9", q:"Как пишется НЕ?", text:"Он (не)понимал задачу.", options:["слитно","раздельно"], a:"раздельно", full:"Он не понимал задачу.",
+    hint:"К какой части речи относится слово с НЕ?",
+    why:"С глаголами НЕ пишется раздельно." },
+  { rule:"r9", q:"Как пишется НЕ?", text:"Он (не)навидит ложь.", options:["слитно","раздельно"], a:"слитно", full:"Он ненавидит ложь.",
+    hint:"Употребляется ли этот глагол без НЕ?",
+    why:"Глагол ненавидеть без НЕ не употребляется, поэтому НЕ пишется слитно." },
+  { rule:"r9", q:"Как пишется НЕ?", text:"Дом был (не)взрачным.", options:["слитно","раздельно"], a:"слитно", full:"Дом был невзрачным.",
+    hint:"Употребляется ли слово «взрачный» без НЕ?",
+    why:"Прилагательное невзрачный без НЕ не употребляется, поэтому НЕ пишется слитно." },
+  { rule:"r9", q:"Как пишется НЕ?", text:"(Не)прочитанная мной книга лежала на столе.", options:["слитно","раздельно"], a:"раздельно", full:"Не прочитанная мной книга лежала на столе.",
+    hint:"Это причастие. Есть ли при нём зависимое слово?",
+    why:"У причастия есть зависимое слово (мной), поэтому НЕ пишется раздельно." },
+
+  /* r10 */
+  { rule:"r10", q:"Какую букву нужно вставить в окончание глагола?", text:"Они вид_т.", options:["я","ю"], a:"я", full:"Они видят.",
+    hint:"Поставьте глагол в начальную форму (видеть) и определите спряжение. Не входит ли он в список исключений?",
+    why:"Видеть — глагол-исключение II спряжения: в окончании 3-го лица множественного числа пишется -ЯТ." },
+  { rule:"r10", q:"Какую букву нужно вставить в суффикс причастия?", text:"чита_щий", options:["ю","я"], a:"ю", full:"читающий",
+    hint:"Поставьте глагол в начальную форму (читать) и определите спряжение.",
+    why:"Читать — глагол I спряжения: в суффиксе причастия настоящего времени пишется -ЮЩ-." },
+  { rule:"r10", q:"Какую букву нужно вставить в суффикс причастия?", text:"стро_щий", options:["я","ю"], a:"я", full:"строящий",
+    hint:"Поставьте глагол в начальную форму (строить) и определите спряжение.",
+    why:"Строить — глагол II спряжения: в суффиксе причастия настоящего времени пишется -ЯЩ-." },
+
+  /* r11 */
+  { rule:"r11", q:"Выберите верное окончание глагола (вместе с -СЯ).", text:"Мальчик любит учи_.", options:["ться","тся"], a:"ться", full:"Мальчик любит учиться.",
+    hint:"Задайте вопрос к глаголу: что делать? или что делает?",
+    why:"Вопрос «что делать?» — неопределённая форма, пишется -ТЬСЯ." },
+  { rule:"r11", q:"Выберите верное окончание глагола (вместе с -СЯ).", text:"Мальчик хорошо учи_.", options:["тся","ться"], a:"тся", full:"Мальчик хорошо учится.",
+    hint:"Задайте вопрос к глаголу: что делать? или что делает?",
+    why:"Вопрос «что делает?» — личная форма, пишется -ТСЯ." },
+
+  /* r12 */
+  { rule:"r12", q:Q_CHOICE, text:"ночь или ноч?", options:["ночь","ноч"], a:"ночь", full:"ночь",
+    hint:"Определите род существительного.",
+    why:"Существительное женского рода (3-е склонение): после шипящего пишется Ь." },
+  { rule:"r12", q:Q_CHOICE, text:"мяч или мячь?", options:["мяч","мячь"], a:"мяч", full:"мяч",
+    hint:"Определите род существительного.",
+    why:"Существительное мужского рода: после шипящего Ь не пишется (мяч, ключ, нож)." },
+
+  /* r13 */
+  { rule:"r13", q:"Какую букву нужно вставить под ударением?", text:"ч_рный", options:["ё","о"], a:"ё", full:"чёрный",
+    hint:"Измените слово так, чтобы ударение ушло с этого слога. Появится ли в корне буква Е?",
+    why:"Ударный слог в корне: при изменении слова появляется Е (чернеть, чернота), поэтому пишется Ё." },
+  { rule:"r13", q:"Какую букву нужно вставить под ударением?", text:"ш_рох", options:["о","ё"], a:"о", full:"шорох",
+    hint:"Попробуйте изменить слово или подобрать однокоренное. Есть ли форма с буквой Е?",
+    why:"Форм с Е в этом корне нет, поэтому пишется О (слова с таким написанием нужно запомнить: шорох, шов, чопорный)." },
+
+  /* r14 */
+  { rule:"r14", q:Q_CHOICE, text:"Дождь шёл … суток.", options:["в течение","в течении"], a:"в течение", full:"Дождь шёл в течение суток.",
+    hint:"Что здесь выражено: предлог со значением «на протяжении» или существительное с предлогом?",
+    why:"Производный предлог «в течение» (= на протяжении) на конце пишется с Е." },
+  { rule:"r14", q:Q_CHOICE, text:"… дождь, мы пошли гулять.", options:["несмотря на","не смотря на"], a:"несмотря на", full:"Несмотря на дождь, мы пошли гулять.",
+    hint:"Попробуйте заменить сочетание словом «вопреки». Подходит ли оно по смыслу?",
+    why:"Производный предлог «несмотря на» (= вопреки) пишется слитно. Раздельно пишется деепричастие с НЕ: не смотря на экран." },
+  { rule:"r14", q:Q_CHOICE, text:"Я пришёл, … помочь вам.", options:["чтобы","что бы"], a:"чтобы", full:"Я пришёл, чтобы помочь вам.",
+    hint:"Задайте вопрос: зачем пришёл? Какой это союз и как он пишется?",
+    why:"Союз цели «чтобы» (зачем? для чего?) пишется слитно." },
+
+  /* r15 */
+  { rule:"r15", q:Q_LETTER, text:"земл_мер", options:["е","о"], a:"е", full:"землемер",
+    hint:"Какой согласный стоит перед соединительной гласной: твёрдый или мягкий?",
+    why:"Соединительная гласная после мягкого согласного — Е (земля → землемер)." },
+  { rule:"r15", q:Q_CHOICE, text:"Я съел … лимона.", options:["пол-лимона","поллимона"], a:"пол-лимона", full:"Я съел пол-лимона.",
+    hint:"Какая буква стоит сразу после «пол»?",
+    why:"Слово после пол- начинается с буквы Л, поэтому пишется через дефис: пол-лимона." }
+];
+
+/* ====================== ЛОГИКА ====================== */
+const $ = id => document.getElementById(id);
+let deck = [], idx = 0, results = [], answered = false, hintShown = false;
+
+function shuffle(arr){
+  const r = arr.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = r[i]; r[i] = r[j]; r[j] = t;
+  }
+  return r;
+}
+
+function show(name){
+  ["start","quiz","result"].forEach(n => { $("screen-" + n).hidden = (n !== name); });
+  window.scrollTo(0, 0);
+}
+
+function fillText(el, text){
+  el.textContent = "";
+  const parts = text.split("_");
+  parts.forEach((p, i) => {
+    if (i > 0) {
+      const g = document.createElement("span");
+      g.className = "gap";
+      g.setAttribute("role", "img");
+      g.setAttribute("aria-label", "пропуск");
+      el.appendChild(g);
+    }
+    el.appendChild(document.createTextNode(p));
+  });
+}
+
+function startQuiz(){
+  deck = shuffle(BANK);
+  idx = 0;
+  results = [];
+  show("quiz");
+  renderCard();
+}
+
+function renderCard(){
+  const c = deck[idx];
+  answered = false;
+  hintShown = false;
+  const okNow = results.filter(r => r.correct).length;
+  $("progress-text").textContent = "Карточка " + (idx + 1) + " из " + deck.length;
+  $("score-text").textContent = "Верно: " + okNow;
+  $("bar-fill").style.width = (idx / deck.length * 100) + "%";
+  $("q-instruction").textContent = c.q;
+  fillText($("q-text"), c.text);
+
+  const box = $("options");
+  box.textContent = "";
+  shuffle(c.options).forEach(opt => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.textContent = opt;
+    b.addEventListener("click", () => choose(b, opt));
+    box.appendChild(b);
+  });
+
+  $("btn-hint").disabled = false;
+  $("hint-box").hidden = true;
+  $("hint-box").textContent = "";
+  $("feedback").hidden = true;
+  $("feedback").textContent = "";
+  $("btn-next").hidden = true;
+  $("btn-next").textContent = (idx === deck.length - 1) ? "Показать результат" : "Дальше";
+}
+
+function showHint(){
+  if (answered || hintShown) return;
+  hintShown = true;
+  const box = $("hint-box");
+  box.textContent = "";
+  const s = document.createElement("strong");
+  s.textContent = "Подсказка: ";
+  box.appendChild(s);
+  box.appendChild(document.createTextNode(deck[idx].hint));
+  box.hidden = false;
+  $("btn-hint").disabled = true;
+}
+
+function addPara(parent, cls, label, text){
+  const p = document.createElement("p");
+  if (cls) p.className = cls;
+  if (label) {
+    const b = document.createElement("strong");
+    b.textContent = label;
+    p.appendChild(b);
+  }
+  p.appendChild(document.createTextNode(text));
+  parent.appendChild(p);
+}
+
+function choose(btn, opt){
+  if (answered) return;
+  answered = true;
+  const c = deck[idx];
+  const correct = (opt === c.a);
+  results.push({ card: c, correct: correct, hint: hintShown, chosen: opt });
+
+  document.querySelectorAll("#options .opt").forEach(b => {
+    b.disabled = true;
+    if (b.textContent === c.a) b.classList.add("right");
+    else if (b === btn) b.classList.add("wrong");
+  });
+  $("btn-hint").disabled = true;
+
+  const fb = $("feedback");
+  fb.className = "feedback " + (correct ? "good" : "bad");
+  fb.textContent = "";
+  addPara(fb, "verdict", correct ? "Верно!" : "Неверно.", "");
+  addPara(fb, "", "Правильно: ", c.full);
+  addPara(fb, "", "Почему: ", c.why);
+  addPara(fb, "topic", "Тема: ", RULES[c.rule].title);
+  fb.hidden = false;
+
+  $("score-text").textContent = "Верно: " + results.filter(r => r.correct).length;
+  $("bar-fill").style.width = ((idx + 1) / deck.length * 100) + "%";
+  const nb = $("btn-next");
+  nb.hidden = false;
+  nb.focus();
+}
+
+function nextCard(){
+  if (!answered) return;
+  idx++;
+  if (idx < deck.length) renderCard();
+  else showResult();
+}
+
+function plural(n, one, few, many){
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+
+function ruleBlock(id, stat, weak){
+  const wrap = document.createElement("div");
+  wrap.className = "rule" + (weak ? " weak" : "");
+
+  const head = document.createElement("div");
+  head.className = "rule-head";
+  const left = document.createElement("div");
+  const t = document.createElement("p");
+  t.className = "rule-title";
+  t.textContent = RULES[id].title;
+  left.appendChild(t);
+  const m = document.createElement("p");
+  m.className = "rule-meta";
+  if (stat.wrong > 0) {
+    m.textContent = "Ошибок: " + stat.wrong + " из " + stat.total;
+  } else {
+    m.textContent = "Без ошибок (" + stat.total + " из " + stat.total + ")";
+  }
+  left.appendChild(m);
+  head.appendChild(left);
+
+  const body = document.createElement("div");
+  body.className = "rule-body";
+  body.hidden = true;
+  body.innerHTML = RULES[id].html;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn";
+  btn.textContent = "Повторить";
+  btn.setAttribute("aria-expanded", "false");
+  btn.addEventListener("click", () => {
+    body.hidden = !body.hidden;
+    btn.textContent = body.hidden ? "Повторить" : "Скрыть правило";
+    btn.setAttribute("aria-expanded", body.hidden ? "false" : "true");
+  });
+  head.appendChild(btn);
+  wrap.appendChild(head);
+
+  if (stat.missed.length > 0) {
+    const ul = document.createElement("ul");
+    ul.className = "missed";
+    stat.missed.forEach(r => {
+      const li = document.createElement("li");
+      li.textContent = r.card.full + " — ваш ответ: «" + r.chosen + "»";
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+  }
+  wrap.appendChild(body);
+  return wrap;
+}
+
+function showResult(){
+  const total = results.length;
+  const correct = results.filter(r => r.correct).length;
+  const pct = Math.round(correct / total * 100);
+  const clean = results.filter(r => r.correct && !r.hint).length;
+  const cleanPct = Math.round(clean / total * 100);
+  const hints = results.filter(r => r.hint).length;
+
+  $("res-pct").textContent = pct + " %";
+  let verdict;
+  if (pct >= 90) verdict = "Отличный результат!";
+  else if (pct >= 75) verdict = "Хороший результат.";
+  else if (pct >= 50) verdict = "Неплохо, но есть над чем поработать.";
+  else verdict = "Нужно повторить правила и пройти тест ещё раз.";
+  $("res-lead").textContent = "Верно " + correct + " из " + total + ". " + verdict;
+
+  const stats = $("res-stats");
+  stats.textContent = "";
+  [
+    [correct + " из " + total, "верных ответов (" + pct + " %)"],
+    [clean + " из " + total, "верных без подсказки (" + cleanPct + " %)"],
+    [String(hints), plural(hints, "использована подсказка", "использованы подсказки", "использовано подсказок")]
+  ].forEach(pair => {
+    const d = document.createElement("div");
+    d.className = "stat";
+    const b = document.createElement("b");
+    b.textContent = pair[0];
+    const s = document.createElement("span");
+    s.textContent = pair[1];
+    d.appendChild(b);
+    d.appendChild(s);
+    stats.appendChild(d);
+  });
+
+  const byRule = {};
+  RULE_ORDER.forEach(id => { byRule[id] = { total: 0, right: 0, wrong: 0, missed: [] }; });
+  results.forEach(r => {
+    const s = byRule[r.card.rule];
+    s.total++;
+    if (r.correct) s.right++;
+    else { s.wrong++; s.missed.push(r); }
+  });
+
+  const topics = $("res-topics");
+  topics.textContent = "";
+  RULE_ORDER.filter(id => byRule[id].total > 0).forEach(id => {
+    const s = byRule[id];
+    const p = Math.round(s.right / s.total * 100);
+    const row = document.createElement("div");
+    row.className = "topic-row";
+    const name = document.createElement("span");
+    name.textContent = RULES[id].title;
+    const val = document.createElement("span");
+    val.textContent = s.right + "/" + s.total + " · " + p + " %";
+    const mini = document.createElement("div");
+    mini.className = "mini";
+    const fill = document.createElement("i");
+    fill.style.width = p + "%";
+    if (p < 60) fill.className = "low";
+    mini.appendChild(fill);
+    row.appendChild(name);
+    row.appendChild(val);
+    row.appendChild(mini);
+    topics.appendChild(row);
+  });
+
+  const weakIds = RULE_ORDER.filter(id => byRule[id].wrong > 0)
+    .sort((a, b) => byRule[b].wrong - byRule[a].wrong || RULE_ORDER.indexOf(a) - RULE_ORDER.indexOf(b));
+  const otherIds = RULE_ORDER.filter(id => byRule[id].total > 0 && byRule[id].wrong === 0);
+
+  const weakBox = $("weak-rules");
+  weakBox.textContent = "";
+  if (weakIds.length === 0) {
+    $("weak-note").textContent = "";
+    const p = document.createElement("p");
+    p.className = "good-text";
+    p.textContent = "Ошибок нет, повторять срочно нечего. Для закрепления можно перечитать правила ниже.";
+    weakBox.appendChild(p);
+  } else {
+    $("weak-note").textContent = "Начните с тем, где ошибок больше. Нажмите «Повторить», чтобы прочитать правило.";
+    weakIds.forEach(id => weakBox.appendChild(ruleBlock(id, byRule[id], true)));
+  }
+
+  const otherBox = $("other-rules");
+  otherBox.textContent = "";
+  if (otherIds.length === 0) {
+    const p = document.createElement("p");
+    p.className = "note";
+    p.textContent = "Во всех темах были ошибки: правила собраны выше.";
+    otherBox.appendChild(p);
+  } else {
+    otherIds.forEach(id => otherBox.appendChild(ruleBlock(id, byRule[id], false)));
+  }
+
+  show("result");
+}
+
+$("btn-start").addEventListener("click", startQuiz);
+$("btn-hint").addEventListener("click", showHint);
+$("btn-next").addEventListener("click", nextCard);
+document.querySelectorAll(".restart").forEach(b => b.addEventListener("click", startQuiz));
+</script>
+</body>
+</html>
